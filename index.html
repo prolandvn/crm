@@ -183,6 +183,8 @@
   .photo-tile { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 4/3; background: var(--bg); }
   .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
   .photo-del { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(28,40,35,0.75); color: #fff; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .photo-star { position: absolute; bottom: 6px; left: 6px; border: none; border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 500; cursor: pointer; background: rgba(28,40,35,0.72); color: #fff; }
+  .photo-star.is-cover { background: var(--brand); color: #fff; }
 
   .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #1c2823; color: #fff; padding: 9px 18px; border-radius: 99px; font-size: 13px; font-weight: 500; display: none; z-index: 99; }
 </style>
@@ -523,6 +525,7 @@
   </div>
 </div>
 
+
 <!-- MODAL THƯ VIỆN ẢNH & TẢI ẢNH LÊN DRIVE -->
 <div class="modal-bg" id="photoModal">
   <div class="modal" style="max-width:520px">
@@ -754,9 +757,9 @@ function renderCrm() {
 function unitCardHtml(u) {
   const cls = u.bucket === 'canGoi' ? 'pill-amber' : (u.bucket === 'nuoiDuong' ? 'pill-sky' : 'pill-gray');
   const loc = u.isTownhouse ? `Đường ${u.thap||'-'} • Dãy ${u.tang||'-'}` : `Tháp ${u.thap||'-'} • Tầng ${u.tang||'-'}`;
-  const isImgUrl = u.hinh && /\.(jpg|jpeg|png|webp)/i.test(u.hinh);
-  const coverStyle = isImgUrl ? `background-image:url('${u.hinh}')` : '';
-  return `<div class="unit-card"><div class="unit-cover" style="${coverStyle}" onclick='openPhotoModal(${escJson(u)})'>${!isImgUrl ? `<span>${u.hinh ? '🖼️ Mở thư viện ảnh Drive' : '📤 Chạm để tải ảnh căn lên Drive'}</span>` : ''}<span class="unit-cover-badge">${u.hinh ? '🖼️ Thư viện ảnh' : '+ Tải ảnh lên'}</span></div><div class="unit-body"><div class="row-head"><b style="color:var(--brand);font-size:14.5px">${u.duAn} • ${u.maCan}</b><span class="pill ${cls}">${u.dueReason || u.status}</span></div><div class="row-meta" style="margin-bottom:6px">${loc} ${u.pn?'• '+fmtPN(u.pn):''} ${u.isVip?'• ⭐ VIP':''}</div><div style="font-size:13px;margin-bottom:4px"><b>${u.hoTen||'Chủ nhà'}</b> ${u.sdt?'('+u.sdt+')':''} • ${u.status}</div><div style="font-size:12.5px;color:var(--amber);font-weight:500">${u.ban?'💰 Bán: '+u.ban+' ':''}${u.thue?'Thuê: '+u.thue:''}</div><div style="font-size:11.5px;color:var(--muted);margin-top:6px">Hạn HĐ: ${u.hanHD||'—'} • Update: ${u.lastCall||'Chưa gọi'}</div></div><div class="unit-foot">${u.sdt?`<a class="btn btn-primary btn-sm" style="flex:1" href="tel:${u.sdt}">📞 Gọi</a>`:''}<button class="btn btn-soft btn-sm" style="flex:1" onclick='openPhotoModal(${escJson(u)})'>🖼️ Ảnh</button><button class="btn btn-outline btn-sm" style="flex:1" onclick='openCallModal(${escJson(u)})'>✏️ Cập nhật</button></div></div>`;
+  const coverUrl = u.coverThumb || (u.hinh && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(u.hinh) ? u.hinh : '');
+  const coverStyle = coverUrl ? `background-image:url('${coverUrl}')` : '';
+  return `<div class="unit-card"><div class="unit-cover" style="${coverStyle}" onclick='openPhotoModal(${escJson(u)})'>${!coverUrl ? `<span>${u.hinh ? '🖼️ Bấm để tải ảnh bìa từ Drive' : '📤 Chạm để tải ảnh căn lên Drive'}</span>` : ''}<span class="unit-cover-badge">${coverUrl ? '🖼️ Xem ảnh' : (u.hinh ? '🔄 Lấy ảnh bìa' : '+ Tải ảnh lên')}</span></div><div class="unit-body"><div class="row-head"><b style="color:var(--brand);font-size:14.5px">${u.duAn} • ${u.maCan}</b><span class="pill ${cls}">${u.dueReason || u.status}</span></div><div class="row-meta" style="margin-bottom:6px">${loc} ${u.pn?'• '+fmtPN(u.pn):''} ${u.isVip?'• ⭐ VIP':''}</div><div style="font-size:13px;margin-bottom:4px"><b>${u.hoTen||'Chủ nhà'}</b> ${u.sdt?'('+u.sdt+')':''} • ${u.status}</div><div style="font-size:12.5px;color:var(--amber);font-weight:500">${u.ban?'💰 Bán: '+u.ban+' ':''}${u.thue?'Thuê: '+u.thue:''}</div><div style="font-size:11.5px;color:var(--muted);margin-top:6px">Hạn HĐ: ${u.hanHD||'—'} • Update: ${u.lastCall||'Chưa gọi'}</div></div><div class="unit-foot">${u.sdt?`<a class="btn btn-primary btn-sm" style="flex:1" href="tel:${u.sdt}">📞 Gọi</a>`:''}<button class="btn btn-soft btn-sm" style="flex:1" onclick='openPhotoModal(${escJson(u)})'>🖼️ Ảnh</button><button class="btn btn-outline btn-sm" style="flex:1" onclick='openCallModal(${escJson(u)})'>✏️ Cập nhật</button></div></div>`;
 }
 function openCallModal(u) { activeUnit = u; document.getElementById('cmTitle').textContent = u.duAn + ' • ' + u.maCan; document.getElementById('cmStatus').value = u.status || 'bán'; document.getElementById('cmBan').value = u.ban || ''; document.getElementById('cmThue').value = u.thue || ''; document.getElementById('cmHanHD').value = u.hanHD || ''; document.getElementById('cmVip').checked = !!u.isVip; document.getElementById('cmNote').value = ''; document.getElementById('callModal').classList.add('open'); }
 function submitCall() {
@@ -870,10 +873,24 @@ function showToast(msg) { const t = document.getElementById('toast'); t.textCont
 /* ===== THƯ VIỆN ẢNH & UPLOAD GOOGLE DRIVE ===== */
 let photoUnit = null;
 let currentPhotos = [];
+let currentCoverId = '';
+
+function updateUnitCoverState_(thumb, folderUrl) {
+  if (!photoUnit) return;
+  if (thumb) photoUnit.coverThumb = thumb;
+  if (folderUrl) photoUnit.hinh = folderUrl;
+  const idx = STATE.units.findIndex(x => x.sheetName === photoUnit.sheetName && x.rowNum === photoUnit.rowNum);
+  if (idx >= 0) {
+    if (thumb) STATE.units[idx].coverThumb = thumb;
+    if (folderUrl) STATE.units[idx].hinh = folderUrl;
+  }
+  renderCrm();
+}
 
 function openPhotoModal(u) {
   photoUnit = u;
   currentPhotos = [];
+  currentCoverId = '';
   document.getElementById('pmTitle').textContent = `🖼️ Ảnh căn: ${u.duAn} • ${u.maCan}`;
   document.getElementById('pmCount').textContent = 'Đang tải danh sách ảnh từ Google Drive...';
   document.getElementById('pmGrid').innerHTML = '';
@@ -889,7 +906,9 @@ function openPhotoModal(u) {
       return;
     }
     currentPhotos = res.photos || [];
+    currentCoverId = res.coverId || '';
     if (res.folderUrl) { dLink.href = res.folderUrl; dLink.classList.remove('hidden'); }
+    if (res.coverThumb) updateUnitCoverState_(res.coverThumb, res.folderUrl);
     renderPhotoGrid();
   });
 }
@@ -898,11 +917,27 @@ function renderPhotoGrid() {
   document.getElementById('pmCount').textContent = currentPhotos.length
     ? `${currentPhotos.length} ảnh trên Google Drive`
     : 'Chưa có ảnh nào. Bấm khung phía trên để tải ảnh lên nhé!';
-  document.getElementById('pmGrid').innerHTML = currentPhotos.map(p => `
+  document.getElementById('pmGrid').innerHTML = currentPhotos.map(p => {
+    const isCov = p.id === currentCoverId;
+    return `
     <div class="photo-tile">
       <img src="${p.thumb}" alt="${p.name}" loading="lazy" onclick="window.open('${p.url}','_blank')">
+      <button class="photo-star ${isCov?'is-cover':''}" onclick="setAsCover('${p.id}')">${isCov ? '⭐ Ảnh tiêu biểu' : '☆ Đặt ảnh bìa'}</button>
       <button class="photo-del" title="Chuyển vào thùng rác Drive" onclick="deletePhoto('${p.id}')">✕</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+}
+
+function setAsCover(fileId) {
+  if (!photoUnit) return;
+  callApi('setUnitCover', { duAn: photoUnit.duAn, maCan: photoUnit.maCan, fileId }, res => {
+    if (res && res.ok) {
+      currentCoverId = res.coverId;
+      updateUnitCoverState_(res.coverThumb, '');
+      renderPhotoGrid();
+      showToast('⭐ Đã đặt làm ảnh tiêu biểu của căn!');
+    } else showToast('Không đặt được ảnh bìa');
+  });
 }
 
 function compressImage_(file, maxWidth, quality) {
@@ -951,12 +986,13 @@ async function handlePhotoFiles(fileList) {
       if (res && res.ok) {
         okCount++;
         if (res.photo) currentPhotos.unshift(res.photo);
-        if (res.folderUrl) {
-          photoUnit.hinh = res.folderUrl;
-          const idx = STATE.units.findIndex(x => x.sheetName === photoUnit.sheetName && x.rowNum === photoUnit.rowNum);
-          if (idx >= 0) STATE.units[idx].hinh = res.folderUrl;
-          const dLink = document.getElementById('pmDriveLink');
-          dLink.href = res.folderUrl; dLink.classList.remove('hidden');
+        if (res.coverId) currentCoverId = res.coverId;
+        if (res.folderUrl || res.coverThumb) {
+          updateUnitCoverState_(res.coverThumb, res.folderUrl);
+          if (res.folderUrl) {
+            const dLink = document.getElementById('pmDriveLink');
+            dLink.href = res.folderUrl; dLink.classList.remove('hidden');
+          }
         }
         renderPhotoGrid();
       } else {
