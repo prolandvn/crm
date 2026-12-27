@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Proland Sala Business OS</title>
+<meta name="theme-color" content="#006847">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Proland OS">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #006847; --brand-dark: #005238; --brand-soft: #e6f2ee; --brand-tint: #f4f9f7;
+    --bg: #f6f4ef; --card: #ffffff; --text: #222e29; --muted: #6e7c76; --border: #e6e3db;
+    --amber: #b37a32; --amber-bg: #fdf5e6; --sky: #2f7499; --sky-bg: #edf5fa;
+    --vip: #c48f24; --vip-bg: #fff8e5; --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 400; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .hidden { display: none !important; }
+  b, strong { font-weight: 600; }
+
+  /* LOGO PROLAND CÂN ĐỐI */
+  .proland-svg { width: 22px; height: 26px; display: block; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 12px; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sb-mark { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* AUTH */
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(145deg, #f6f4ef 0%, #e6f2ee 100%); }
+  .auth-box { background: #fff; width: 100%; max-width: 390px; border-radius: 20px; padding: 28px 24px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,104,71,0.08); }
+  .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .auth-tabs { display: flex; background: var(--bg); padding: 4px; border-radius: 11px; margin-bottom: 16px; }
+  .auth-tab { flex: 1; border: none; background: transparent; padding: 8px; border-radius: 8px; font-weight: 500; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .auth-tab.active { background: #fff; color: var(--brand); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+  /* SHELL */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: 246px; background: var(--brand); color: #fff; display: flex; flex-direction: column; padding: 18px 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 35; }
+  .sb-brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px 18px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 12px; }
+  .sb-sec { font-size: 10.5px; font-weight: 600; letter-spacing: 0.7px; color: rgba(255,255,255,0.58); padding: 12px 10px 6px; text-transform: uppercase; }
+  .sb-btn { width: 100%; border: none; background: transparent; color: rgba(255,255,255,0.88); padding: 10px 12px; border-radius: 12px; display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer; margin-bottom: 4px; font-size: 13.5px; font-weight: 500; transition: 0.15s; }
+  .sb-btn:hover { background: rgba(255,255,255,0.1); }
+  .sb-btn.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 600; }
+  .sb-btn-sub { font-size: 11px; opacity: 0.72; font-weight: 400; display: block; margin-top: 1px; }
+  .sb-badge { margin-left: auto; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .sb-calm { margin-top: auto; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 13px; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.88); }
+
+  /* TOPBAR */
+  .main-wrap { flex: 1; margin-left: 246px; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--border); padding: 11px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .mob-brand { display: none; font-weight: 700; color: var(--brand); font-size: 15px; align-items: center; gap: 8px; }
+  .search-wrap { flex: 1; max-width: 540px; margin: 0 auto; }
+  .search-wrap input { width: 100%; padding: 9px 16px; border-radius: 99px; border: 1px solid var(--border); font-size: 13px; background: var(--bg); color: var(--text); outline: none; margin: 0; }
+  .search-wrap input:focus { border-color: var(--brand); background: #fff; }
+  .user-pill { font-size: 12.5px; font-weight: 500; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 99px; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+  .user-pill:hover { border-color: var(--brand); color: var(--brand); }
+
+  /* CONTENT */
+  .container { max-width: 960px; width: 100%; margin: 0 auto; padding: 20px 20px 80px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.025); }
+  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hero-banner { background: var(--brand); color: #fff; border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+  .hero-kicker { font-size: 11px; letter-spacing: 0.6px; opacity: 0.8; text-transform: uppercase; font-weight: 600; }
+  .hero-h2 { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+  .stat-box { background: var(--bg); padding: 14px 10px; border-radius: 13px; text-align: center; }
+  .stat-num { font-size: 21px; font-weight: 700; color: var(--brand); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 3px 9px; border-radius: 99px; font-weight: 500; }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-sky { background: var(--sky-bg); color: var(--sky); }
+  .pill-sage { background: var(--brand-soft); color: var(--brand); }
+  .pill-gray { background: #efeee9; color: var(--muted); }
+  .pill-vip { background: var(--vip-bg); color: var(--vip); border: 1px solid #f0d799; }
+
+  .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; font-family: inherit; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-white { background: #fff; color: var(--brand); font-weight: 600; }
+  .btn-glass { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-outline { background: #fff; color: var(--brand); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--brand); }
+  .btn-soft { background: var(--brand-soft); color: var(--brand); }
+  .btn-amber { background: var(--amber-bg); color: var(--amber); }
+  .btn-sky { background: var(--sky-bg); color: var(--sky); }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+  input[type="text"], input[type="password"], input[type="date"], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+    font-size: 13px; font-family: inherit; background: #fff; margin-bottom: 8px; color: var(--text); outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand); }
+  textarea { min-height: 70px; resize: vertical; }
+
+  .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { background: #fff; border: 1px solid var(--border); padding: 6px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 500; color: var(--text); white-space: nowrap; cursor: pointer; }
+  .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .hero-chip { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+  .hero-chip.active { background: #fff; color: var(--brand); font-weight: 600; }
+
+  /* ZIG-ZAG GAME JOURNEY */
+  .zigzag-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 0 8px; }
+  .zz-node { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: transform 0.15s; max-width: 240px; }
+  .zz-node:hover { transform: translateY(-2px); }
+  .zz-node.left { transform: translateX(-52px); }
+  .zz-node.right { transform: translateX(52px); }
+  .zz-circle { width: 64px; height: 64px; border-radius: 50%; background: #f2f0ea; border: 4px solid #e2dfd7; color: var(--muted); font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .zz-node.active .zz-circle { background: var(--brand); border-color: #b7dfd1; color: #fff; box-shadow: 0 6px 16px rgba(0,104,71,0.22); }
+  .zz-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .zz-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .zz-cta { margin-top: 8px; background: #1c2823; color: #fff; border: none; padding: 7px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+
+  /* FOCUS CARD */
+  .focus-shell { max-width: 620px; margin: 0 auto; }
+  .focus-top { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .focus-card { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: 0 6px 24px rgba(0,0,0,0.035); }
+  .focus-info-box { background: #faf9f6; border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .focus-owner-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .progress-bar { flex: 1; height: 7px; background: var(--brand-soft); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--brand); transition: width 0.3s; }
+  .script-box { background: var(--amber-bg); border-radius: 12px; padding: 13px; font-size: 13px; line-height: 1.55; color: #5c4420; margin: 12px 0; border-left: 3px solid var(--amber); }
+
+  /* CRM 2-COL PHOTO CARDS */
+  .unit-card { background: #fff; border: 1px solid var(--border); border-radius: 15px; overflow: hidden; display: flex; flex-direction: column; }
+  .unit-cover { height: 120px; background: linear-gradient(135deg, #e6f2ee 0%, #f3f1ea 100%); position: relative; display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 12.5px; cursor: pointer; background-size: cover; background-position: center; }
+  .unit-cover-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(28,40,35,0.72); color: #fff; padding: 3px 8px; border-radius: 7px; font-size: 11px; }
+  .unit-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+  .unit-foot { display: flex; gap: 6px; padding: 0 14px 14px; }
+
+  /* MARKETING & PERSONAL */
+  .seg-tabs { display: inline-flex; background: #fff; border: 1px solid var(--border); padding: 4px; border-radius: 12px; gap: 4px; }
+  .seg-btn { border: none; background: transparent; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; }
+  .seg-btn.active { background: var(--brand); color: #fff; }
+  .inline-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; background: #faf9f6; padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+  .inline-bar input, .inline-bar select { margin: 0; }
+
+  .row-item { border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; margin-bottom: 9px; background: #fcfbf9; }
+  .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .row-meta { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .guide-box { background: var(--brand-tint); border: 1px dashed #b5d6c9; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; margin-bottom: 14px; line-height: 1.6; }
+
+  .bar-row { margin-bottom: 11px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 8px; background: #efeee9; border-radius: 99px; overflow: hidden; display: flex; }
+  .bar-seg-hot { background: var(--amber); } .bar-seg-nur { background: var(--sky); } .bar-seg-cold { background: #c9c7bf; }
+  .month-chip { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: #fcfbf9; cursor: pointer; font-size: 13px; }
+  .month-chip:hover { border-color: var(--brand); background: var(--brand-tint); }
+
+  .mob-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 30; }
+  .mob-nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+  .mob-nav-btn.active { color: var(--brand); font-weight: 600; }
+
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .main-wrap { margin-left: 0; }
+    .mob-brand { display: flex; }
+    .mob-nav { display: flex; }
+    .topbar { padding: 10px 14px; }
+    .container { padding: 14px 12px 86px; }
+    .inline-bar { grid-template-columns: 1fr; }
+    .zz-node.left, .zz-node.right { transform: none; }
+  }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.42); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 18px; padding: 20px; max-height: 88vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.16); }
+  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #1c2823; color: #fff; padding: 9px 18px; border-radius: 99px; font-size: 13px; font-weight: 500; display: none; z-index: 99; }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- ==================== ĐĂNG NHẬP ==================== -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-box">
+    <div class="brand-logo">
+      <div class="brand-mark">
+        <svg class="proland-svg" viewBox="0 0 100 120" fill="none"><path d="M18 12H82V38L44 76V52L64 32V26H34V94H46L82 58V78L52 108H18V12Z" fill="currentColor"/><path d="M62 108L82 88V108H62Z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:17px;letter-spacing:0.6px;color:var(--brand)">PROLAND</div>
+        <div style="font-size:12px;color:var(--muted)">Sala OS • CRM & Phát triển cá nhân</div>
+      </div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Đăng nhập</button>
+      <button class="auth-tab" id="tabReg" onclick="switchAuthMode('reg')">Đăng ký nhân viên</button>
+    </div>
+    <div id="formLogin">
+      <input type="text" id="lUser" placeholder="Username (VD: admin)">
+      <input type="password" id="lPin" inputmode="numeric" placeholder="Mã PIN (4–8 số)">
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Đăng nhập vào hệ thống</button>
+    </div>
+    <div id="formReg" class="hidden">
+      <input type="text" id="rUser" placeholder="Username (viết liền không dấu)">
+      <input type="text" id="rName" placeholder="Họ tên hiển thị">
+      <input type="password" id="rPin" inputmode="numeric" placeholder="Tạo mã PIN (4–8 số)">
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Gửi yêu cầu mở tài khoản</button>
+    </div>
+    <div id="pendingBox" class="hidden" style="text-align:center;padding:12px 0">
+      <div style="font-size:32px;margin-bottom:8px">⏳</div>
+      <div style="font-weight:600;margin-bottom:6px">Tài khoản đang chờ Admin duyệt</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Sau khi Admin phê duyệt, bạn có thể đăng nhập lại ngay.</div>
+      <button class="btn btn-outline" onclick="switchAuthMode('login')">Quay lại đăng nhập</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GIAO DIỆN CHÍNH ==================== -->
+<div id="mainApp" class="shell hidden">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark">
+        <svg class="proland-svg" viewBox="0 0 100 120" fill="none"><path d="M18 12H82V38L44 76V52L64 32V26H34V94H46L82 58V78L52 108H18V12Z" fill="currentColor"/><path d="M62 108L82 88V108H62Z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:15px;letter-spacing:0.8px">PROLAND</div>
+        <div style="font-size:11px;opacity:0.78">Sala OS • CRM & Cá Nhân</div>
+      </div>
+    </div>
+    <div class="sb-sec">VẬN HÀNH PROLAND</div>
+    <button class="sb-btn active" data-tab="quest" onclick="switchTab('quest')">
+      <span>🎮</span><span>Hành trình gọi<span class="sb-btn-sub">Bản đồ & Thẻ 1 căn</span></span>
+    </button>
+    <button class="sb-btn" data-tab="crm" onclick="switchTab('crm')">
+      <span>🏢</span><span>Giỏ hàng Proland<span class="sb-btn-sub">5 dự án Sala</span></span>
+      <span class="sb-badge" id="sbTotalUnits">0</span>
+    </button>
+    <button class="sb-btn" data-tab="mkt" onclick="switchTab('mkt')">
+      <span>📣</span><span>Marketing<span class="sb-btn-sub">Plan, Mẫu tin & Khách</span></span>
+    </button>
+    <button class="sb-btn" data-tab="admin" onclick="switchTab('admin')">
+      <span>📊</span><span>Admin<span class="sb-btn-sub">Báo cáo, Tài liệu & Team</span></span>
+    </button>
+    <div class="sb-sec">KHÔNG GIAN RIÊNG</div>
+    <button class="sb-btn" data-tab="me" onclick="switchTab('me')">
+      <span>🌿</span><span>Cá nhân & Nội tâm<span class="sb-btn-sub">Task, Goals & Gỡ sợ</span></span>
+    </button>
+    <div class="sb-calm">
+      <b>✨ Nhịp độ bình an</b><br>
+      Mỗi lần chỉ mở đúng 1 căn. Không áp lực, không màu đỏ — cứ đi từng bước nhỏ.
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="mob-brand">
+        <span style="width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center">
+          <svg style="width:15px;height:18px" viewBox="0 0 100 120" fill="none"><path d="M18 12H82V38L44 76V52L64 32V26H34V94H46L82 58V78L52 108H18V12Z" fill="currentColor"/><path d="M62 108L82 88V108H62Z" fill="currentColor"/></svg>
+        </span>
+        PROLAND
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="globalSearch" placeholder="🔍 Tìm mã căn A1403 / A 1403, khách hàng, VIP, SĐT..." oninput="onGlobalSearch()">
+      </div>
+      <div class="user-pill" id="userBadge" onclick="openLogoutModal()">🚪 Đăng xuất</div>
+    </header>
+
+    <div id="searchPanel" class="container hidden">
+      <div class="card">
+        <div class="card-title"><span>🔍 Kết quả tìm kiếm</span><button class="btn btn-soft btn-sm" onclick="clearSearch()">Đóng</button></div>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+
+    <div id="mainContainer" class="container">
+      <!-- TAB 1: HÀNH TRÌNH GỌI -->
+      <div id="view-quest" class="view">
+        <div id="questOverview">
+          <div class="hero-banner">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+              <div>
+                <div class="hero-kicker">🎮 HÀNH TRÌNH GỌI CHỦ NHÀ</div>
+                <h2 class="hero-h2">Hôm nay bạn muốn đi chặng nào?</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="btn btn-glass btn-sm" id="questStats">🔥 Combo 0 • 📞 0 gọi</span>
+                <button class="btn btn-glass btn-sm" onclick="document.getElementById('priorityGuide').classList.toggle('hidden')">📖 Hướng dẫn ưu tiên</button>
+              </div>
+            </div>
+            <div class="chips" style="margin:14px 0 0;padding:0" id="questModeChips"></div>
+          </div>
+
+          <div id="priorityGuide" class="guide-box hidden">
+            <b>📖 Thứ tự ưu tiên gọi đề xuất:</b><br>
+            1. 🟡 <b>Cần gọi ngay:</b> Sắp hết hạn HĐ (≤ 45 ngày) và hàng <code>follow</code>, <code>bán</code>, <code>cho thuê</code>.<br>
+            2. 🆕 <b>Chưa gọi lần nào:</b> Các căn chưa có ngày Update.<br>
+            3. ⭐ <b>Chủ nhà VIP:</b> Chăm sóc đều khách thân thiết.<br>
+            4. 🌿 <b>Nuôi dưỡng:</b> Làm ấm nhẹ nhàng các căn <code>ở</code>, <code>no</code>, <code>na</code>.
+          </div>
+
+          <div id="questProjFilterBox" class="card hidden">
+            <div class="grid-3">
+              <select id="qProj" onchange="onQuestProjChange()"></select>
+              <select id="qThap" onchange="buildQuestMap(true)"></select>
+              <select id="qStatus" onchange="buildQuestMap(true)"></select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <span>Bản đồ chặng gọi</span>
+                <div style="font-size:12px;color:var(--muted);font-weight:400">Bấm vào từng trạm tròn hoặc nút "Gọi tiếp →" để mở đúng 1 căn</div>
+              </div>
+              <span class="pill pill-sage" id="questMatchCount">0 căn</span>
+            </div>
+            <div id="questMapWrap"></div>
+          </div>
+        </div>
+        <div id="questFocusWrap" class="focus-shell hidden"></div>
+      </div>
+
+      <!-- TAB 2: GIỎ HÀNG PROLAND -->
+      <div id="view-crm" class="view hidden">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:19px;font-weight:600">🏢 Giỏ Hàng Proland — 5 Dự Án Sala</div>
+            <div style="font-size:12.5px;color:var(--muted)">Tự động chuyển Tháp/Tầng ↔ Đường/Dãy cho Saritown • Ưu tiên dịu mắt không màu đỏ</div>
+          </div>
+          <span class="pill pill-sage" id="crmCount">0 căn</span>
+        </div>
+        <div class="chips" id="crmProjChips"></div>
+        <div class="card" style="padding:14px">
+          <div class="grid-4">
+            <select id="fThap" onchange="renderCrm()" style="margin:0"><option value="">Tất cả Tháp</option></select>
+            <select id="fTang" onchange="renderCrm()" style="margin:0"><option value="">Tất cả Tầng</option></select>
+            <select id="fStatus" onchange="renderCrm()" style="margin:0"><option value="">Tất cả Status</option></select>
+            <select id="fSort" onchange="renderCrm()" style="margin:0">
+              <option value="priority">Ưu tiên (Hạn HĐ gần nhất)</option>
+              <option value="never">🆕 Chưa gọi lần nào</option>
+              <option value="vip">⭐ Chỉ xem VIP</option>
+              <option value="old">Update cũ nhất (&gt;3T)</option>
+              <option value="code">Mã căn A→Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" id="crmList"></div>
+      </div>
+
+      <!-- TAB 3: MARKETING -->
+      <div id="view-mkt" class="view hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-size:19px;font-weight:600">📣 Khu Vực Marketing</div>
+            <div style="font-size:12.5px;color:var(--muted)">Content Plan • Kho Mẫu Tin Smart Fill • Quản lý Khách Đa Kênh</div>
+          </div>
+          <div class="seg-tabs">
+            <button class="seg-btn active" onclick="switchSubMkt('plan', this)">📅 Content Plan</button>
+            <button class="seg-btn" onclick="switchSubMkt('tpl', this)">📝 Kho Mẫu Tin</button>
+            <button class="seg-btn" onclick="switchSubMkt('cust', this)">👥 Khách Đa Kênh</button>
+          </div>
+        </div>
+        <div id="mkt-plan" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+            <div class="seg-tabs">
+              <button class="seg-btn active" onclick="setPlanPeriod('Tuần', this)">Tuần</button>
+              <button class="seg-btn" onclick="setPlanPeriod('Tháng', this)">Tháng</button>
+              <button class="seg-btn" onclick="setPlanPeriod('Năm', this)">Năm</button>
+            </div>
+            <div style="flex:1;max-width:300px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--muted)">Tiến độ đăng bài</span>
+                <b style="color:var(--brand)" id="planProgressTxt">0 / 0 bài đã đăng</b>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="planProgressBar" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="inline-bar">
+            <input type="text" id="qpTitle" placeholder="Chủ đề bài đăng (VD: Review căn góc Sarica 3PN...)">
+            <select id="qpChannel"><option>Facebook</option><option>Zalo</option><option>Group Sala</option><option>TikTok</option><option>Web BĐS</option></select>
+            <select id="qpStatus"><option>Ý tưởng</option><option>Đang viết</option><option>Đã đăng</option></select>
+            <input type="date" id="qpDate">
+            <button class="btn btn-primary" onclick="quickAddPlan()">+ Thêm bài</button>
+          </div>
+          <div id="planList"></div>
+        </div>
+        <div id="mkt-tpl" class="card hidden">
+          <div class="card-title"><span>📝 Kho Mẫu Tin Đăng</span><button class="btn btn-primary btn-sm" onclick="openTplModal()">+ Thêm mẫu</button></div>
+          <label style="font-size:12px;color:var(--muted)">Chọn 1 căn để tự điền thông số khi Copy:</label>
+          <select id="smartFillUnit"><option value="">-- Không điền tự động --</option></select>
+          <div id="tplList"></div>
+        </div>
+        <div id="mkt-cust" class="card hidden">
+          <div class="card-title"><span>👥 Phễu Khách Mua / Thuê</span><button class="btn btn-primary btn-sm" onclick="openCustModal()">+ Thêm khách</button></div>
+          <div id="custList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADMIN -->
+      <div id="view-admin" class="view hidden">
+        <div class="card"><div class="card-title"><span>📊 Tổng Quan Giỏ Hàng Tháng <span id="admMonth"></span></span></div><div class="grid-4" id="admTopStats"></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>🏢 Thống Kê Theo Dự Án</span></div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">🟡 Cần gọi • 🔵 Nuôi dưỡng • ⚪ Nguội lạnh</div>
+            <div id="admProjStats"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>📅 Cho Thuê — Hạn Hợp Đồng</span></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <select id="admYearSel" onchange="renderContractMonths()" style="margin:0"></select>
+              <select id="admMonthSel" onchange="renderContractMonths()" style="margin:0">
+                <option value="">Tất cả tháng</option>
+                <option value="01">Tháng 01</option><option value="02">Tháng 02</option><option value="03">Tháng 03</option>
+                <option value="04">Tháng 04</option><option value="05">Tháng 05</option><option value="06">Tháng 06</option>
+                <option value="07">Tháng 07</option><option value="08">Tháng 08</option><option value="09">Tháng 09</option>
+                <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+              </select>
+            </div>
+            <div id="admContractMonths" class="grid-2" style="gap:8px"></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-title"><span>🏷️ Thống Kê Theo Status</span></div><div id="admStatusGrid" class="chips" style="flex-wrap:wrap"></div></div>
+        <div class="card hidden" id="admMemberCard"><div class="card-title"><span>🔐 Duyệt Nhân Viên Nội Bộ</span></div><div id="admMemberList"></div></div>
+        <div class="card"><div class="card-title"><span>🗂️ Kho Tài Liệu & Pháp Lý</span><button class="btn btn-primary btn-sm" onclick="openVaultModal()">+ Thêm link</button></div><div id="vaultList"></div></div>
+      </div>
+
+      <!-- TAB 5: CÁ NHÂN -->
+      <div id="view-me" class="view hidden">
+        <div class="hero-banner" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+          <div>
+            <div class="hero-kicker">🌿 KHÔNG GIAN CÁ NHÂN & NỘI TÂM</div>
+            <h2 class="hero-h2">Bình an làm việc, rõ ràng mục tiêu</h2>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-white" onclick="openTaskModal('task')">+ Thêm nhiệm vụ</button>
+            <button class="btn btn-glass" onclick="syncCal()">📅 Đẩy Google Calendar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>📋 Nhiệm Vụ & Time-Blocking</span><div class="chips" style="margin:0;padding:0" id="taskGroupChips"></div></div>
+          <div id="taskList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>🎯 Setup & Tracking Goals</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="seg-tabs">
+                <button class="seg-btn active" onclick="setGoalPeriod('Tuần', this)">Tuần</button>
+                <button class="seg-btn" onclick="setGoalPeriod('Tháng', this)">Tháng</button>
+                <button class="seg-btn" onclick="setGoalPeriod('Năm', this)">Năm</button>
+              </div>
+              <button class="btn btn-amber btn-sm" onclick="openTaskModal('goal')">+ Thêm mục tiêu</button>
+            </div>
+          </div>
+          <div class="grid-2" id="goalList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🧘 Nhật Ký & Đối Diện Sợ Hãi (2 phút)</span></div>
+          <select id="meEnergy"><option value="Cao">⚡ Cao & Tập trung</option><option value="Ổn định" selected>🌿 Ổn định</option><option value="Mệt">🌧️ Hơi mệt, cần dịu dàng</option></select>
+          <input type="text" id="fearWhat" placeholder="1. Lúc này mình đang ngại / sợ điều gì?">
+          <input type="text" id="fearStep" placeholder="2. Một hành động siêu nhỏ (5 phút) để bước qua?">
+          <textarea id="meDiary" placeholder="Nhật ký cuối ngày (chỉ mình bạn thấy)..."></textarea>
+          <button class="btn btn-primary" style="width:100%" onclick="saveMyCheckin()">💾 Lưu không gian cá nhân</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mob-nav">
+    <button class="mob-nav-btn active" data-tab="quest" onclick="switchTab('quest')"><span>🎮</span>Hành trình</button>
+    <button class="mob-nav-btn" data-tab="crm" onclick="switchTab('crm')"><span>🏢</span>Giỏ hàng</button>
+    <button class="mob-nav-btn" data-tab="mkt" onclick="switchTab('mkt')"><span>📣</span>Marketing</button>
+    <button class="mob-nav-btn" data-tab="admin" onclick="switchTab('admin')"><span>📊</span>Admin</button>
+    <button class="mob-nav-btn" data-tab="me" onclick="switchTab('me')"><span>🌿</span>Cá nhân</button>
+  </nav>
+</div>
+
+<!-- MODAL ĐĂNG XUẤT -->
+<div class="modal-bg" id="logoutModal">
+  <div class="modal" style="max-width:360px;text-align:center">
+    <div style="font-size:28px;margin-bottom:6px">👋</div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:6px">Đăng xuất tài khoản?</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:18px" id="logoutUserTxt"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('logoutModal')">Ở lại</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmLogout()">Đăng xuất</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CẬP NHẬT CUỘC GỌI -->
+<div class="modal-bg" id="callModal">
+  <div class="modal">
+    <div class="card-title"><span id="cmTitle">Cập nhật cuộc gọi</span><button onclick="closeModal('callModal')" style="border:none;background:none;font-size:18px;cursor:pointer">✕</button></div>
+    <select id="cmResult">
+      <option value="Nghe máy">Nghe máy</option><option value="Không nghe máy">Không nghe máy</option>
+      <option value="Nhắn Zalo">Nhắn Zalo</option><option value="Chưa rõ HĐ (nhắc 60 ngày)">Chưa rõ HĐ (nhắc 60 ngày)</option><option value="Hẹn xem nhà">Hẹn xem nhà</option>
+    </select>
+    <select id="cmStatus">
+      <option value="bán">bán</option><option value="cho thuê">cho thuê</option><option value="cho thuê/bán">cho thuê/bán</option><option value="follow">follow</option>
+      <option value="đã thuê">đã thuê</option><option value="đã thuê/bán">đã thuê/bán</option><option value="ngưng bán">ngưng bán</option><option value="ngưng cho thuê">ngưng cho thuê</option>
+      <option value="ở">ở</option><option value="NNN">NNN</option><option value="no">no</option><option value="na">na</option>
+      <option value="đã bán">đã bán</option><option value="sai số">sai số</option><option value="không có số">không có số</option>
+    </select>
+    <div style="display:flex;gap:8px"><input type="text" id="cmBan" placeholder="Giá Bán"><input type="text" id="cmThue" placeholder="Giá Thuê"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px"><input type="checkbox" id="cmVip"> ⭐ Đánh dấu Chủ nhà thân thiết (VIP)</label>
+    <textarea id="cmNote" placeholder="Ghi chú nhanh sau cuộc gọi..."></textarea>
+    <button class="btn btn-primary" style="width:100%" id="cmBtn" onclick="submitCall()">💾 Lưu & Cập nhật Sheet</button>
+  </div>
+</div>
+
+<!-- MODAL CHUNG -->
+<div class="modal-bg" id="formModal">
+  <div class="modal">
+    <div class="card-title"><span id="fmTitle">Thêm mới</span><button onclick="closeModal('formModal')" style="border:none;background:none;font-size:18px;cursor:pointer">✕</button></div>
+    <div id="fmBody"></div>
+  </div>
+</div>
+
+<script>
+// === CẤU HÌNH KẾT NỐI GITHUB PAGES ===
+// Khi host trên GitHub Pages, dán link Web App Apps Script (https://script.google.com/macros/s/.../exec) vào giữa 2 dấu nháy bên dưới:
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzAMY91sSve5MqGPTY9-R4E5Tb5ItlO6Mn8TzNfwFvZ6QD2lZJDlDhPUS3JHAbA61gttw/exec';
+
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const PROJECTS = ['Tất cả', 'Sadora', 'Sarimi', 'Sarica', 'Sarina', 'Saritown'];
+
+let AUTH = null, STATE = null, crmProj = 'Tất cả';
+let questMode = 'hot', questQueue = [], questIdx = 0, questLimit = 30;
+let planPeriod = 'Tuần', goalPeriod = 'Tuần', taskGroup = 'Tất cả';
+let combo = 0, callSec = 0, callTimer = null, activeUnit = null;
+
+function callApi(action, payload, cb) {
+  if (IS_GAS) {
+    google.script.run.withSuccessHandler(res => cb(res)).withFailureHandler(err => showToast('Lỗi: ' + err.message)).api({ action, payload, auth: AUTH });
+  } else if (GAS_API_URL) {
+    fetch(GAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, payload, auth: AUTH })
+    })
+    .then(r => r.json())
+    .then(res => cb(res))
+    .catch(err => showToast('Lỗi kết nối API: ' + err.message));
+  } else {
+    showToast('Chưa gắn GAS_API_URL trong index.html (hoặc chạy trực tiếp trên Apps Script)');
+  }
+}
+
+const fmtPN = pn => !pn ? '' : (String(pn).toUpperCase().includes('PN') ? pn : pn + 'PN');
+
+function switchAuthMode(m) {
+  document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+  document.getElementById('tabReg').classList.toggle('active', m === 'reg');
+  document.getElementById('formLogin').classList.toggle('hidden', m !== 'login');
+  document.getElementById('formReg').classList.toggle('hidden', m !== 'reg');
+  document.getElementById('pendingBox').classList.add('hidden');
+}
+function doLogin() {
+  const username = v('lUser'), pin = v('lPin');
+  if (!username || !pin) return showToast('Nhập đủ Username và mã PIN');
+  callApi('login', { username, pin }, res => {
+    if (!res.ok) {
+      if (res.status === 'pending') { document.getElementById('formLogin').classList.add('hidden'); document.getElementById('pendingBox').classList.remove('hidden'); }
+      else showToast(res.error || 'Đăng nhập thất bại');
+      return;
+    }
+    AUTH = { username, pin }; localStorage.setItem('proland_auth', JSON.stringify(AUTH)); loadApp();
+  });
+}
+function doRegister() {
+  callApi('register', { username: v('rUser'), displayName: v('rName'), pin: v('rPin') }, res => {
+    if (!res.ok) return showToast(res.error);
+    document.getElementById('formReg').classList.add('hidden'); document.getElementById('pendingBox').classList.remove('hidden');
+  });
+}
+function openLogoutModal() {
+  document.getElementById('logoutUserTxt').textContent = `Tài khoản: ${STATE.user.displayName} (@${STATE.user.username})`;
+  document.getElementById('logoutModal').classList.add('open');
+}
+function confirmLogout() {
+  closeModal('logoutModal'); localStorage.removeItem('proland_auth'); AUTH = null;
+  document.getElementById('mainApp').classList.add('hidden'); document.getElementById('authScreen').classList.remove('hidden');
+}
+function loadApp() {
+  callApi('getState', {}, res => {
+    if (!res || !res.ok) { localStorage.removeItem('proland_auth'); return showToast(res ? res.error : 'Lỗi tải dữ liệu'); }
+    STATE = res;
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    document.getElementById('userBadge').textContent = '🚪 Đăng xuất (' + STATE.user.displayName + ')';
+    document.getElementById('sbTotalUnits').textContent = STATE.units.length;
+    renderAll();
+  });
+}
+function renderAll() { initQuestControls(); renderCrmFilters(); renderCrm(); renderMarketing(); renderAdmin(); renderPersonal(); }
+
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function onGlobalSearch() {
+  const qRaw = v('globalSearch'), panel = document.getElementById('searchPanel'), main = document.getElementById('mainContainer');
+  if (!qRaw) { panel.classList.add('hidden'); main.classList.remove('hidden'); return; }
+  panel.classList.remove('hidden'); main.classList.add('hidden');
+  const qNorm = norm(qRaw), qLow = qRaw.toLowerCase();
+  const uHits = STATE.units.filter(u => norm(u.maCan).includes(qNorm) || norm(u.sdt).includes(qNorm) || (u.duAn+' '+u.hoTen+' '+u.status+' '+(u.isVip?'vip':'')).toLowerCase().includes(qLow)).slice(0, 16);
+  const cHits = STATE.customers.filter(c => (c.ten+' '+c.sdt+' '+c.nhu_cau+' '+c.du_an+' '+(c.is_vip==='VIP'?'vip':'')).toLowerCase().includes(qLow)).slice(0, 10);
+  let html = '<div style="font-weight:600;margin-bottom:8px">🏢 Căn hộ (' + uHits.length + ')</div><div class="grid-2">' + (uHits.map(u => unitCardHtml(u)).join('') || '<div class="row-meta">Không có căn phù hợp.</div>') + '</div>';
+  html += '<div style="font-weight:600;margin:14px 0 8px">👥 Khách hàng (' + cHits.length + ')</div>' + (cHits.map(c => `<div class="row-item"><b>${c.ten}</b> ${c.is_vip==='VIP'?'<span class="pill pill-vip">⭐ VIP</span>':''} — ${c.sdt}<div class="row-meta">${c.nhu_cau} • ${c.du_an} • ${c.tai_chinh}</div></div>`).join('') || '<div class="row-meta">Không có khách phù hợp.</div>');
+  document.getElementById('searchResults').innerHTML = html;
+}
+function clearSearch() { document.getElementById('globalSearch').value = ''; onGlobalSearch(); }
+
+function initQuestControls() {
+  const active = STATE.units.filter(u => u.bucket !== 'nguoiLanh');
+  const modes = [
+    { id: 'hot', label: `🔥 Cần gọi (${active.filter(u => u.bucket === 'canGoi').length})` },
+    { id: 'never', label: `🆕 Chưa gọi (${active.filter(u => !u.lastCall).length})` },
+    { id: 'vip', label: `⭐ VIP (${active.filter(u => u.isVip).length})` },
+    { id: 'nurture', label: `🌿 Nuôi dưỡng (${active.filter(u => u.bucket === 'nuoiDuong').length})` },
+    { id: 'custom', label: '🏢 Chọn Dự án / Tháp' }
+  ];
+  document.getElementById('questModeChips').innerHTML = modes.map(m => `<button class="hero-chip ${questMode===m.id?'active':''}" onclick="selectQuestMode('${m.id}')">${m.label}</button>`).join('');
+  document.getElementById('questStats').textContent = `🔥 Combo ${combo} • 📞 ${STATE.adminStats.todayCalls} gọi`;
+  fillSelect('qProj', 'Tất cả Dự án', PROJECTS.slice(1));
+  fillSelect('qStatus', 'Tất cả Status', [...new Set(active.map(u => u.status).filter(Boolean))].sort());
+  onQuestProjChange(false); buildQuestMap(true);
+}
+function selectQuestMode(m) { questMode = m; closeFocus(); document.getElementById('questProjFilterBox').classList.toggle('hidden', m !== 'custom'); initQuestControls(); }
+function onQuestProjChange(rebuild = true) {
+  const p = v('qProj'), subset = STATE.units.filter(u => u.bucket !== 'nguoiLanh' && (!p || u.duAn === p));
+  fillSelect('qThap', p === 'Saritown' ? 'Tất cả Đường' : 'Tất cả Tháp', [...new Set(subset.map(u => u.thap).filter(Boolean))].sort());
+  if (rebuild) buildQuestMap(true);
+}
+function buildQuestMap(resetLimit) {
+  if (resetLimit) questLimit = 30;
+  let list = STATE.units.filter(u => u.bucket !== 'nguoiLanh');
+  if (questMode === 'hot') list = list.filter(u => u.bucket === 'canGoi');
+  else if (questMode === 'never') list = list.filter(u => !u.lastCall);
+  else if (questMode === 'vip') list = list.filter(u => u.isVip);
+  else if (questMode === 'nurture') list = list.filter(u => u.bucket === 'nuoiDuong');
+  else if (questMode === 'custom') { const p = v('qProj'), t = v('qThap'), s = v('qStatus'); list = list.filter(u => (!p||u.duAn===p)&&(!t||u.thap===t)&&(!s||u.status===s)); }
+  list.sort((a, b) => a.sortScore - b.sortScore);
+  questQueue = list;
+  document.getElementById('questMatchCount').textContent = list.length + ' căn • ' + Math.ceil(list.length/5) + ' trạm';
+  const wrap = document.getElementById('questMapWrap');
+  if (!list.length) { wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px">🌿 Không còn căn nào trong mục này!</div>'; return; }
+  const showing = list.slice(0, questLimit);
+  let html = '<div class="zigzag-wrap">';
+  for (let i = 0; i < showing.length; i += 5) {
+    const chunk = showing.slice(i, i + 5), stNum = i / 5 + 1;
+    const align = stNum % 3 === 1 ? '' : (stNum % 3 === 2 ? 'right' : 'left');
+    const pCount = {}; chunk.forEach(x => pCount[x.duAn] = (pCount[x.duAn]||0) + 1);
+    const pSummary = Object.entries(pCount).map(([k,n]) => `${k} (${n})`).join(' • ');
+    const stSet = [...new Set(chunk.map(x => x.dueReason ? (x.dueReason.includes('HĐ') ? 'Sắp hết HĐ' : x.status) : x.status))].slice(0, 2).join(', ');
+    html += `<div class="zz-node ${stNum===1?'active':''} ${align}" onclick="startFocus(${i})"><div class="zz-circle">${stNum}</div><div class="zz-title">Chặng ${stNum} (${chunk.length} căn)</div><div class="zz-sub">${pSummary}</div><div class="zz-sub"><span class="pill pill-amber" style="margin-top:4px">${stSet}</span></div>${stNum===1?'<button class="zz-cta">Gọi tiếp →</button>':''}</div>`;
+  }
+  html += '</div>';
+  if (list.length > questLimit) html += `<button class="btn btn-soft" style="width:100%;margin-top:10px" onclick="questLimit+=30;buildQuestMap(false)">Xem thêm trạm (+30 căn)</button>`;
+  wrap.innerHTML = html;
+}
+function startFocus(startIdx) { questIdx = startIdx; document.getElementById('questOverview').classList.add('hidden'); document.getElementById('questFocusWrap').classList.remove('hidden'); renderFocusCard(); }
+function closeFocus() { stopTimer(); document.getElementById('questFocusWrap').classList.add('hidden'); document.getElementById('questOverview').classList.remove('hidden'); }
+function renderFocusCard() {
+  stopTimer(); callSec = 0;
+  const u = questQueue[questIdx];
+  if (!u) { showToast('🎉 Bạn đã đi hết danh sách này!'); closeFocus(); return; }
+  const pct = Math.min(100, Math.round(((questIdx + 1) / questQueue.length) * 100));
+  const loc = u.isTownhouse ? `Đường ${u.thap||'-'} • Dãy ${u.tang||'-'}` : `Tháp ${u.thap||'-'} • Tầng ${u.tang||'-'}`;
+  document.getElementById('questFocusWrap').innerHTML = `
+    <div class="focus-top"><button class="btn btn-soft btn-sm" onclick="closeFocus()">← Bản đồ</button><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px"><span>Căn ${questIdx+1} / ${questQueue.length}</span><span>${u.dueReason || u.status}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div><span class="pill pill-amber">🔥 ${combo}</span></div>
+    <div class="focus-card">
+      <div class="row-head"><div><div style="font-size:12.5px;color:var(--muted)">${u.duAn} • ${loc} ${u.pn?'• '+fmtPN(u.pn):''}</div><div style="font-size:24px;font-weight:700;color:var(--brand);margin-top:2px">${u.maCan} ${u.isVip?'<span class="pill pill-vip">⭐ VIP</span>':''}</div></div><span class="pill pill-amber">${u.dueReason || u.status}</span></div>
+      <div class="focus-info-box">
+        <div class="focus-owner-bar"><b style="font-size:15px">${u.hoTen || 'Chủ nhà'}</b><b style="color:var(--brand);font-size:15px">${u.sdt || 'Chưa có SĐT'}</b></div>
+        <div class="grid-2" style="font-size:13px;gap:8px"><div>Status: <b>${u.status}</b></div><div>Giá Bán: <b>${u.ban || '—'}</b></div><div>Hạn HĐ: <b>${u.hanHD || '—'}</b></div><div>Giá Thuê: <b>${u.thue || '—'}</b></div><div>Update cuối: <b>${u.lastCall || 'Chưa gọi'}</b></div></div>
+        ${u.note ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;color:var(--muted)">📝 ${u.note}</div>`:''}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">${u.hinh ? `<a class="btn btn-outline btn-sm" href="${u.hinh}" target="_blank">🖼️ Xem ảnh căn</a>` : '<span></span>'}<span class="pill pill-sage">⏱️ Thời lượng: <b id="callTimer" style="font-family:monospace">00:00</b></span></div>
+      <div id="scriptBox" class="script-box hidden">💬 ${getOpeningScript(u)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">
+        <button class="btn btn-sky" onclick="document.getElementById('scriptBox').classList.toggle('hidden')">💡 Gợi ý</button>
+        ${u.sdt ? `<a class="btn btn-primary" href="tel:${u.sdt}" onclick="startTimer()">📞 Bắt đầu gọi</a>` : ''}
+        <button class="btn btn-outline" onclick="skipFocus()">⏭️ Bỏ qua nhẹ</button>
+        <button class="btn btn-amber" onclick='openCallModal(${escJson(u)})'>✅ Xong căn này</button>
+      </div>
+    </div>`;
+}
+function getOpeningScript(u) {
+  const n = u.hoTen || 'anh/chị';
+  return (u.dueReason && u.dueReason.includes('HĐ'))
+    ? `Dạ em chào ${n}, em là ${STATE.user.displayName} bên Proland Sala ạ. Căn ${u.maCan} bên mình sắp tới kỳ hạn hợp đồng, không biết khách hiện tại có gia hạn tiếp hay mình cần em hỗ trợ tìm khách mới ạ?`
+    : `Em chào ${n}, em là ${STATE.user.displayName} bên Proland Sala. Bên em đang có khách hỏi tìm căn bên ${u.duAn}, em gọi hỏi thăm xem căn ${u.maCan} hiện tình trạng và giá có thay đổi gì không để em cập nhật giỏ hàng ạ?`;
+}
+function startTimer() { if (callTimer) return; callTimer = setInterval(() => { callSec++; const el = document.getElementById('callTimer'); if (el) el.textContent = String(Math.floor(callSec/60)).padStart(2,'0')+':'+String(callSec%60).padStart(2,'0'); }, 1000); }
+function stopTimer() { if (callTimer) { clearInterval(callTimer); callTimer = null; } }
+function skipFocus() { const u = questQueue.splice(questIdx, 1)[0]; questQueue.push(u); renderFocusCard(); }
+
+function renderCrmFilters() {
+  document.getElementById('crmProjChips').innerHTML = PROJECTS.map(p => `<button class="chip ${p===crmProj?'active':''}" onclick="selectCrmProj('${p}')">${p==='Saritown'?'🏠 Saritown (Nhà phố)':p}</button>`).join('');
+  const isTown = crmProj === 'Saritown', subset = STATE.units.filter(u => crmProj === 'Tất cả' || u.duAn === crmProj);
+  fillSelect('fThap', isTown ? 'Tất cả Đường' : 'Tất cả Tháp', [...new Set(subset.map(u => u.thap).filter(Boolean))].sort());
+  fillSelect('fTang', isTown ? 'Tất cả Dãy' : 'Tất cả Tầng', [...new Set(subset.map(u => u.tang).filter(Boolean))].sort());
+  fillSelect('fStatus', 'Tất cả Status', [...new Set(STATE.units.map(u => u.status).filter(Boolean))].sort());
+}
+function selectCrmProj(p) { crmProj = p; renderCrmFilters(); renderCrm(); }
+function fillSelect(id, label, items) { const el = document.getElementById(id), cur = el.value; el.innerHTML = `<option value="">${label}</option>` + items.map(i => `<option value="${i}">${i}</option>`).join(''); if (items.includes(cur)) el.value = cur; }
+function renderCrm() {
+  const thap = v('fThap'), tang = v('fTang'), st = v('fStatus'), sort = v('fSort');
+  let list = STATE.units.filter(u => (crmProj==='Tất cả'||u.duAn===crmProj) && (!thap||u.thap===thap) && (!tang||u.tang===tang) && (!st||u.status===st) && (sort!=='vip'||u.isVip) && (sort!=='never'||!u.lastCall));
+  if (sort === 'priority') list.sort((a,b) => a.sortScore - b.sortScore);
+  else if (sort === 'old') list.sort((a,b) => (a.lastCall||'0000').localeCompare(b.lastCall||'0000'));
+  else if (sort === 'code') list.sort((a,b) => a.maCan.localeCompare(b.maCan));
+  document.getElementById('crmCount').textContent = list.length + ' căn';
+  document.getElementById('crmList').innerHTML = list.slice(0, 40).map(u => unitCardHtml(u)).join('') || '<div class="row-meta">Không có căn nào.</div>';
+}
+function unitCardHtml(u) {
+  const cls = u.bucket === 'canGoi' ? 'pill-amber' : (u.bucket === 'nuoiDuong' ? 'pill-sky' : 'pill-gray');
+  const loc = u.isTownhouse ? `Đường ${u.thap||'-'} • Dãy ${u.tang||'-'}` : `Tháp ${u.thap||'-'} • Tầng ${u.tang||'-'}`;
+  const isImgUrl = u.hinh && /\.(jpg|jpeg|png|webp)/i.test(u.hinh);
+  const coverStyle = isImgUrl ? `background-image:url('${u.hinh}')` : '';
+  return `<div class="unit-card"><div class="unit-cover" style="${coverStyle}" onclick="${u.hinh ? `window.open('${u.hinh}','_blank')` : `openImgHelp('${u.duAn} ${u.maCan}')`}">${!isImgUrl ? `<span>${u.hinh ? '🖼️ Mở thư mục ảnh Drive' : '📷 Chưa có ảnh căn'}</span>` : ''}<span class="unit-cover-badge">${u.hinh ? '🖼️ Có ảnh' : '+ Thêm ảnh'}</span></div><div class="unit-body"><div class="row-head"><b style="color:var(--brand);font-size:14.5px">${u.duAn} • ${u.maCan}</b><span class="pill ${cls}">${u.dueReason || u.status}</span></div><div class="row-meta" style="margin-bottom:6px">${loc} ${u.pn?'• '+fmtPN(u.pn):''} ${u.isVip?'• ⭐ VIP':''}</div><div style="font-size:13px;margin-bottom:4px"><b>${u.hoTen||'Chủ nhà'}</b> ${u.sdt?'('+u.sdt+')':''} • ${u.status}</div><div style="font-size:12.5px;color:var(--amber);font-weight:500">${u.ban?'💰 Bán: '+u.ban+' ':''}${u.thue?'Thuê: '+u.thue:''}</div><div style="font-size:11.5px;color:var(--muted);margin-top:6px">Hạn HĐ: ${u.hanHD||'—'} • Update: ${u.lastCall||'Chưa gọi'}</div></div><div class="unit-foot">${u.sdt?`<a class="btn btn-primary btn-sm" style="flex:1" href="tel:${u.sdt}">📞 Gọi</a>`:''}<button class="btn btn-outline btn-sm" style="flex:1" onclick='openCallModal(${escJson(u)})'>✏️ Cập nhật</button></div></div>`;
+}
+function openImgHelp(code) { showToast(`Dán link ảnh / thư mục Drive vào cột HÌNH của căn ${code} trên Sheet nhé!`); }
+function openCallModal(u) { activeUnit = u; document.getElementById('cmTitle').textContent = u.duAn + ' • ' + u.maCan; document.getElementById('cmStatus').value = u.status || 'bán'; document.getElementById('cmBan').value = u.ban || ''; document.getElementById('cmThue').value = u.thue || ''; document.getElementById('cmVip').checked = !!u.isVip; document.getElementById('cmNote').value = ''; document.getElementById('callModal').classList.add('open'); }
+function submitCall() {
+  const btn = document.getElementById('cmBtn'); btn.disabled = true; btn.textContent = 'Đang lưu...'; stopTimer();
+  callApi('logCall', { sheetName: activeUnit.sheetName, rowNum: activeUnit.rowNum, duAn: activeUnit.duAn, maCan: activeUnit.maCan, hoTen: activeUnit.hoTen, sdt: activeUnit.sdt, ketQua: v('cmResult'), status: v('cmStatus'), ban: v('cmBan'), thue: v('cmThue'), isVip: document.getElementById('cmVip').checked, durationSec: callSec, noiDung: v('cmNote') }, res => {
+    btn.disabled = false; btn.textContent = '💾 Lưu & Cập nhật Sheet';
+    if (!res.ok) return showToast(res.error);
+    STATE = res; combo++; closeModal('callModal'); renderAll();
+    if (!document.getElementById('questFocusWrap').classList.contains('hidden')) { questIdx++; renderFocusCard(); }
+    showToast('✅ Đã lưu cuộc gọi! (+1 Combo)');
+  });
+}
+
+function switchSubMkt(sub, btn) { btn.parentElement.querySelectorAll('.seg-btn').forEach(c => c.classList.remove('active')); btn.classList.add('active'); ['plan','tpl','cust'].forEach(k => document.getElementById('mkt-'+k).classList.toggle('hidden', k !== sub)); }
+function setPlanPeriod(p, btn) { planPeriod = p; btn.parentElement.querySelectorAll('.seg-btn').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderMarketing(); }
+function quickAddPlan() { if (!v('qpTitle')) return showToast('Nhập chủ đề bài đăng trước nhé'); callApi('saveContent', { tieu_de: v('qpTitle'), kenh: v('qpChannel'), chu_ky: planPeriod, ngay_dang: v('qpDate') || STATE.today, trang_thai: v('qpStatus') }, () => { document.getElementById('qpTitle').value = ''; loadApp(); showToast('Đã thêm bài'); }); }
+function renderMarketing() {
+  const pList = STATE.contents.filter(p => !p.chu_ky || p.chu_ky === planPeriod), doneCnt = pList.filter(p => p.trang_thai === 'Đã đăng').length;
+  document.getElementById('planProgressTxt').textContent = `${doneCnt} / ${pList.length} bài đã đăng`;
+  document.getElementById('planProgressBar').style.width = pList.length ? Math.round((doneCnt/pList.length)*100) + '%' : '0%';
+  document.getElementById('planList').innerHTML = pList.map(p => `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center"><div><b>${p.tieu_de}</b><div class="row-meta">Kênh: ${p.kenh} • Ngày: ${p.ngay_dang}</div></div><span class="pill ${p.trang_thai==='Đã đăng'?'pill-sage':'pill-sky'}">${p.trang_thai}</span></div>`).join('') || '<div class="row-meta">Chưa có bài đăng nào.</div>';
+  document.getElementById('smartFillUnit').innerHTML = '<option value="">-- Không điền tự động --</option>' + STATE.units.slice(0, 80).map((u, i) => `<option value="${i}">${u.duAn} • ${u.maCan} (${u.status})</option>`).join('');
+  document.getElementById('tplList').innerHTML = STATE.templates.map(t => `<div class="row-item"><div class="row-head"><b>${t.tieu_de}</b><span class="pill pill-sage">${t.danh_muc}</span></div><div class="row-meta" style="white-space:pre-line;margin-bottom:8px">${t.noi_dung}</div><div style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick='copyTpl(${escJson(t)})'>📋 Copy</button><button class="btn btn-outline btn-sm" onclick='openTplModal(${escJson(t)})'>✏️ Sửa</button><button class="btn btn-soft btn-sm" onclick="delTpl('${t.id}')">Xóa</button></div></div>`).join('') || '<div class="row-meta">Chưa có mẫu tin nào.</div>';
+  document.getElementById('custList').innerHTML = STATE.customers.map(c => `<div class="row-item"><div class="row-head"><div><b>${c.ten}</b> ${c.is_vip==='VIP'?'<span class="pill pill-vip">⭐ VIP</span>':''}</div><span class="pill pill-sky">${c.nguon||'Zalo'} • ${c.trang_thai||'Mới'}</span></div><div class="row-meta">${c.sdt} • ${c.nhu_cau} ${c.du_an} • ${c.tai_chinh}</div></div>`).join('') || '<div class="row-meta">Chưa có khách hàng nào.</div>';
+}
+function copyTpl(t) { let txt = t.noi_dung, idx = v('smartFillUnit'); if (idx !== '') { const u = STATE.units[Number(idx)]; txt = txt.replace(/\[DỰ ÁN\]/g, u.duAn).replace(/\[MÃ CĂN\]/g, u.maCan).replace(/\[PN\]/g, fmtPN(u.pn)).replace(/\[VIEW\]/g, u.view||'').replace(/\[NT\]/g, u.nt||'').replace(/\[GIÁ\]/g, u.ban||u.thue||''); } navigator.clipboard.writeText(txt).then(() => showToast('📋 Đã copy mẫu tin!')); }
+function openTplModal(t) { openFormModal(t?'Sửa mẫu tin':'Thêm mẫu tin mới', `<input type="text" id="f1" placeholder="Tiêu đề" value="${t?t.tieu_de:''}"><input type="text" id="f2" placeholder="Danh mục" value="${t?t.danh_muc:'Bán gấp'}"><textarea id="f3" placeholder="Nội dung...">${t?t.noi_dung:''}</textarea><button class="btn btn-primary" style="width:100%" onclick="saveTpl('${t?t.id:''}')">Lưu mẫu tin</button>`); }
+function saveTpl(id) { callApi('saveTemplate', { id, tieu_de: v('f1'), danh_muc: v('f2'), noi_dung: v('f3') }, () => { closeModal('formModal'); loadApp(); showToast('Đã lưu'); }); }
+function delTpl(id) { callApi('deleteTemplate', { id }, () => { loadApp(); showToast('Đã xóa'); }); }
+function openCustModal() { openFormModal('Thêm khách hàng mới', `<input type="text" id="f1" placeholder="Tên khách"><input type="text" id="f2" placeholder="SĐT"><select id="f3"><option>Zalo</option><option>Facebook</option><option>Web BĐS</option><option>Giới thiệu</option></select><input type="text" id="f4" placeholder="Nhu cầu"><input type="text" id="f5" placeholder="Dự án"><input type="text" id="f6" placeholder="Tài chính"><label style="display:flex;gap:8px;font-size:13px;margin-bottom:10px"><input type="checkbox" id="f7"> ⭐ Khách VIP</label><button class="btn btn-primary" style="width:100%" onclick="saveCust()">Lưu khách</button>`); }
+function saveCust() { callApi('saveCustomer', { ten:v('f1'), sdt:v('f2'), nguon:v('f3'), nhu_cau:v('f4'), du_an:v('f5'), tai_chinh:v('f6'), trang_thai:'Mới hỏi', is_vip:document.getElementById('f7').checked?'VIP':'' }, () => { closeModal('formModal'); loadApp(); showToast('Đã lưu'); }); }
+
+function renderAdmin() {
+  const s = STATE.adminStats; document.getElementById('admMonth').textContent = STATE.month;
+  document.getElementById('admTopStats').innerHTML = `<div class="stat-box"><div class="stat-num">${s.totalUnits}</div><div class="stat-lbl">Tổng số căn</div></div><div class="stat-box" style="background:var(--amber-bg)"><div class="stat-num" style="color:var(--amber)">${s.canGoi}</div><div class="stat-lbl">Cần gọi</div></div><div class="stat-box" style="background:var(--sky-bg)"><div class="stat-num" style="color:var(--sky)">${s.nuoiDuong}</div><div class="stat-lbl">Nuôi dưỡng</div></div><div class="stat-box"><div class="stat-num" style="color:var(--muted)">${s.nguoiLanh}</div><div class="stat-lbl">Nguội lạnh</div></div><div class="stat-box" style="background:var(--vip-bg)"><div class="stat-num" style="color:var(--vip)">${s.vipUnits}</div><div class="stat-lbl">⭐ Chủ nhà VIP</div></div><div class="stat-box" style="background:var(--brand-soft)"><div class="stat-num">${s.monthCalls}</div><div class="stat-lbl">Cuộc gọi tháng</div></div>`;
+  document.getElementById('admProjStats').innerHTML = PROJECTS.slice(1).map(p => { const arr = STATE.units.filter(u => u.duAn === p), tot = arr.length || 1, h = arr.filter(u => u.bucket === 'canGoi').length, n = arr.filter(u => u.bucket === 'nuoiDuong').length, c = arr.filter(u => u.bucket === 'nguoiLanh').length; return `<div class="bar-row"><div class="bar-head"><b>${p}</b><span><b>${arr.length}</b> căn (${h} gọi • ${n} nuôi)</span></div><div class="bar-track"><div class="bar-seg-hot" style="width:${(h/tot)*100}%"></div><div class="bar-seg-nur" style="width:${(n/tot)*100}%"></div><div class="bar-seg-cold" style="width:${(c/tot)*100}%"></div></div></div>`; }).join('');
+  const years = [...new Set(STATE.units.map(u => u.hanHD ? u.hanHD.slice(0,4) : '').filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+  const ySel = document.getElementById('admYearSel'), prevY = ySel.value;
+  ySel.innerHTML = `<option value="upcoming">Sắp tới (từ ${STATE.month})</option>` + years.map(y => `<option value="${y}">Năm ${y}</option>`).join('') + '<option value="all">Tất cả các năm</option>';
+  if (prevY) ySel.value = prevY; renderContractMonths();
+  document.getElementById('admStatusGrid').innerHTML = Object.entries(s.statusCounts).sort((a,b) => b[1] - a[1]).map(([k, cnt]) => `<span class="pill pill-sage">${k}: <b>${cnt}</b></span>`).join('');
+  const mCard = document.getElementById('admMemberCard');
+  if (STATE.user.role === 'admin') { mCard.classList.remove('hidden'); document.getElementById('admMemberList').innerHTML = STATE.members.map(m => `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center"><div><b>${m.displayName}</b> (@${m.username}) <span class="pill pill-gray">${m.status}</span></div>${m.username!=='admin'?`<div style="display:flex;gap:6px">${m.status!=='active'?`<button class="btn btn-primary btn-sm" onclick="approveMem('${m.username}','active')">Duyệt</button>`:''}${m.status==='active'?`<button class="btn btn-soft btn-sm" onclick="approveMem('${m.username}','rejected')">Khóa</button>`:''}</div>`:''}</div>`).join(''); } else mCard.classList.add('hidden');
+  document.getElementById('vaultList').innerHTML = STATE.vault.map(x => `<div class="row-item"><div class="row-head"><b>${x.tieu_de}</b><span class="pill pill-sage">${x.danh_muc}</span></div><div class="row-meta">${x.ghi_chu}</div>${x.link?`<a class="btn btn-soft btn-sm" style="margin-top:6px" href="${x.link}" target="_blank">🔗 Mở tài liệu</a>`:''}</div>`).join('') || '<div class="row-meta">Chưa có tài liệu nào.</div>';
+}
+function renderContractMonths() {
+  const yFilter = v('admYearSel'), mFilter = v('admMonthSel'), curYM = STATE.month, mMap = {};
+  STATE.units.forEach(u => { if (!u.hanHD || !/^\d{4}-\d{2}/.test(u.hanHD)) return; const ym = u.hanHD.slice(0, 7), y = ym.slice(0, 4), m = ym.slice(5, 7); if (yFilter === 'upcoming' && ym < curYM) return; if (yFilter !== 'upcoming' && yFilter !== 'all' && y !== yFilter) return; if (mFilter && m !== mFilter) return; mMap[ym] = (mMap[ym] || 0) + 1; });
+  document.getElementById('admContractMonths').innerHTML = Object.entries(mMap).sort((a,b) => a[0].localeCompare(b[0])).map(([ym, cnt]) => `<div class="month-chip" onclick="filterByContractMonth('${ym}')"><span>📅 Tháng <b>${ym.slice(5)}/${ym.slice(0,4)}</b></span><span class="pill pill-amber">${cnt} căn</span></div>`).join('') || '<div class="row-meta">Không có căn hết hạn HĐ.</div>';
+}
+function filterByContractMonth(ym) { const hits = STATE.units.filter(u => u.hanHD && u.hanHD.startsWith(ym)); openFormModal(`📅 Hết hạn HĐ tháng ${ym.slice(5)}/${ym.slice(0,4)} (${hits.length} căn)`, hits.map(u => unitCardHtml(u)).join('')); }
+function approveMem(username, status) { callApi('approveMember', { username, status }, res => { if (res.ok) { loadApp(); showToast('Đã cập nhật'); } }); }
+function openVaultModal() { openFormModal('Thêm tài liệu', `<input type="text" id="f1" placeholder="Tên tài liệu"><input type="text" id="f2" placeholder="Danh mục"><input type="text" id="f3" placeholder="Link Drive"><input type="text" id="f4" placeholder="Ghi chú"><button class="btn btn-primary" style="width:100%" onclick="saveVault()">Lưu</button>`); }
+function saveVault() { callApi('saveVault', { tieu_de:v('f1'), danh_muc:v('f2'), link:v('f3'), ghi_chu:v('f4') }, () => { closeModal('formModal'); loadApp(); showToast('Đã lưu'); }); }
+
+function setGoalPeriod(p, btn) { goalPeriod = p; btn.parentElement.querySelectorAll('.seg-btn').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderPersonal(); }
+function renderPersonal() {
+  const tasks = STATE.tasks.filter(t => t.loai !== 'goal');
+  const groups = ['Tất cả', ...new Set(['Cá nhân', 'Proland', 'Tịnh Địa', ...tasks.map(t => t.nhom).filter(Boolean)])];
+  document.getElementById('taskGroupChips').innerHTML = groups.map(g => `<button class="chip ${g===taskGroup?'active':''}" onclick="taskGroup='${g}';renderPersonal()">${g}</button>`).join('');
+  document.getElementById('taskList').innerHTML = tasks.filter(t => taskGroup === 'Tất cả' || t.nhom === taskGroup).map(t => `<div class="row-item" style="display:flex;align-items:center;gap:10px"><input type="checkbox" ${t.done==='true'?'checked':''} onchange='toggleTask(${escJson(t)}, this.checked)'><div style="flex:1"><div style="${t.done==='true'?'text-decoration:line-through;color:var(--muted)':''}"><b>${t.tieu_de}</b> <span class="pill ${t.uu_tien==='Trọng tâm'?'pill-amber':(t.uu_tien==='Đều đặn'?'pill-sage':'pill-gray')}">${t.uu_tien}</span></div><div class="row-meta">${t.nhom} ${t.khung_gio?'• ⏱️ '+t.khung_gio:''} ${t.deadline?'• 📅 '+t.deadline:''}</div></div></div>`).join('') || '<div class="row-meta">Chưa có nhiệm vụ nào.</div>';
+  const goals = STATE.tasks.filter(t => t.loai === 'goal' && (!t.nhom || t.nhom === goalPeriod));
+  document.getElementById('goalList').innerHTML = goals.map(g => { const pct = Number(g.tien_do) || 0; return `<div class="row-item"><div class="row-head"><b>${g.tieu_de}</b><b style="color:var(--brand)">${pct}%</b></div><div class="progress-bar" style="margin:8px 0"><div class="progress-fill" style="width:${pct}%"></div></div><button class="btn btn-soft btn-sm" onclick='bumpGoal(${escJson(g)})'>+10% tiến độ</button></div>`; }).join('') || `<div class="row-meta">Chưa có mục tiêu ${goalPeriod} nào.</div>`;
+  if (STATE.todayCheckin) {
+    document.getElementById('meEnergy').value = STATE.todayCheckin.nang_luong || 'Ổn định';
+    document.getElementById('meDiary').value = STATE.todayCheckin.nhat_ky || '';
+    try { const f = JSON.parse(STATE.todayCheckin.fear_json || '{}'); document.getElementById('fearWhat').value = f.what || ''; document.getElementById('fearStep').value = f.step || ''; } catch(e){}
+  }
+}
+function openTaskModal(loai) {
+  if (loai === 'goal') openFormModal('Thêm Mục Tiêu (' + goalPeriod + ')', `<input type="text" id="f1" placeholder="Tên mục tiêu"><input type="text" id="f2" placeholder="Tiến độ hiện tại (%)" value="0"><button class="btn btn-primary" style="width:100%" onclick="saveGoal()">Lưu mục tiêu</button>`);
+  else openFormModal('Thêm Nhiệm Vụ Cá Nhân', `<input type="text" id="f1" placeholder="Tên nhiệm vụ"><input type="text" id="f2" placeholder="Nhóm" value="Cá nhân"><select id="f3"><option>Trọng tâm</option><option>Đều đặn</option><option>Thong thả</option></select><input type="text" id="f4" placeholder="Khung giờ (VD: 08:30 - 09:30)"><input type="date" id="f5"><button class="btn btn-primary" style="width:100%" onclick="saveTask()">Lưu nhiệm vụ</button>`);
+}
+function saveTask() { callApi('saveTask', { loai:'task', tieu_de:v('f1'), nhom:v('f2'), uu_tien:v('f3'), khung_gio:v('f4'), deadline:v('f5'), done:'false' }, () => { closeModal('formModal'); loadApp(); showToast('Đã lưu'); }); }
+function saveGoal() { callApi('saveTask', { loai:'goal', tieu_de:v('f1'), nhom:goalPeriod, tien_do:v('f2')||'0', done:'false' }, () => { closeModal('formModal'); loadApp(); showToast('Đã lưu'); }); }
+function bumpGoal(g) { g.tien_do = String(Math.min(100, (Number(g.tien_do)||0) + 10)); callApi('saveTask', g, () => loadApp()); }
+function toggleTask(t, checked) { t.done = checked ? 'true' : 'false'; callApi('saveTask', t, () => loadApp()); }
+function saveMyCheckin() { callApi('saveCheckin', { nangLuong: v('meEnergy'), nhatKy: v('meDiary'), fear: { what: v('fearWhat'), step: v('fearStep') }, combo, phut: Math.round(callSec/60) }, () => showToast('🌿 Đã lưu không gian cá nhân!')); }
+function syncCal() { showToast('Đang đồng bộ Calendar...'); callApi('syncCalendar', {}, res => showToast(res.ok ? `📅 Đã tạo ${res.created} khung giờ ngày ${res.date}!` : 'Lỗi đồng bộ')); }
+
+function switchTab(name) { document.querySelectorAll('.view').forEach(el => el.classList.add('hidden')); document.querySelectorAll('.sb-btn, .mob-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.getElementById('view-' + name).classList.remove('hidden'); }
+function openFormModal(title, html) { document.getElementById('fmTitle').textContent = title; document.getElementById('fmBody').innerHTML = html; document.getElementById('formModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function v(id) { return document.getElementById(id).value.trim(); }
+function escJson(o) { return JSON.stringify(o).replace(/'/g, '&#39;'); }
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2600); }
+
+const saved = localStorage.getItem('proland_auth');
+if (saved) { try { AUTH = JSON.parse(saved); loadApp(); } catch(e){} }
+
+if ('serviceWorker' in navigator && !IS_GAS) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

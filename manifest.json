@@ -1,0 +1,24 @@
+{
+  "name": "Proland Sala OS",
+  "short_name": "Proland OS",
+  "description": "Hệ điều hành nội bộ Sale BĐS Sala & Phát triển cá nhân",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#006847",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
